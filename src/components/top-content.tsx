@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getTopTracks, getTopArtists } from "@/lib/spotify";
+import { PillButton } from "@/components/pill-button";
 import type { TimeRange, SpotifyTrack, SpotifyArtist } from "@/types/spotify";
 
 type ContentType = "tracks" | "artists";
@@ -55,34 +56,26 @@ export function TopContent({ accessToken }: { accessToken: string }) {
     <div className="w-full max-w-2xl space-y-6">
       <div className="flex flex-wrap justify-center gap-2">
         {(["tracks", "artists"] as const).map((type) => (
-          <button
+          <PillButton
             key={type}
+            active={contentType === type}
             onClick={() => setContentType(type)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-              contentType === type
-                ? "bg-green-500 text-black"
-                : "bg-zinc-800 text-white hover:bg-zinc-700"
-            }`}
           >
             Top {type.charAt(0).toUpperCase() + type.slice(1)}
-          </button>
+          </PillButton>
         ))}
       </div>
 
       <div className="flex flex-wrap justify-center gap-2">
         {(Object.entries(TIME_RANGE_LABELS) as [TimeRange, string][]).map(
           ([range, label]) => (
-            <button
+            <PillButton
               key={range}
+              active={timeRange === range}
               onClick={() => setTimeRange(range)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                timeRange === range
-                  ? "bg-green-500 text-black"
-                  : "bg-zinc-800 text-white hover:bg-zinc-700"
-              }`}
             >
               {label}
-            </button>
+            </PillButton>
           )
         )}
       </div>
