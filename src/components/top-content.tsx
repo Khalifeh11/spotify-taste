@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { getTopTracks, getTopArtists } from "@/lib/spotify";
-import { SectionCard } from "@/components/section-card";
-import { TrackItem } from "@/components/track-item";
-import { ArtistItem } from "@/components/artist-item";
-import { RoastCard } from "@/components/roast-card";
-import type { TimeRange, SpotifyTrack, SpotifyArtist } from "@/types/spotify";
+import { TabNav } from "@/components/tab-nav";
+import { OverviewTab } from "@/components/tabs/overview-tab";
+import { RoastTab } from "@/components/tabs/roast-tab";
+import { PersonalityTab } from "@/components/tabs/personality-tab";
+import { MusicDNATab } from "@/components/tabs/music-dna-tab";
+import { ShareTab } from "@/components/tabs/share-tab";
+import type { TabId, TimeRange, SpotifyTrack, SpotifyArtist, PersonalityData, MusicDNAData } from "@/types/spotify";
 
 const TIME_RANGE_LABELS: Record<TimeRange, string> = {
   short_term: "Last 4 weeks",
@@ -14,12 +16,25 @@ const TIME_RANGE_LABELS: Record<TimeRange, string> = {
   long_term: "All time",
 };
 
-export function TopContent({ accessToken }: { accessToken: string }) {
+export function TopContent({
+  accessToken,
+  userName,
+  userImage,
+}: {
+  accessToken: string;
+  userName?: string | null;
+  userImage?: string | null;
+}) {
+  const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [timeRange, setTimeRange] = useState<TimeRange>("short_term");
   const [tracks, setTracks] = useState<SpotifyTrack[]>([]);
   const [artists, setArtists] = useState<SpotifyArtist[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Cached AI data — shared with Share tab
+  const [personality, setPersonality] = useState<PersonalityData | null>(null);
+  const [dna, setDna] = useState<MusicDNAData | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,17 +65,22 @@ export function TopContent({ accessToken }: { accessToken: string }) {
     }
 
     fetchData();
+    // Reset AI caches when time range changes
+    setPersonality(null);
+    setDna(null);
+
     return () => { cancelled = true; };
   }, [accessToken, timeRange]);
 
   return (
     <div className="w-full space-y-6">
-      {/* Time range dropdown */}
-      <div className="flex justify-end">
+      {/* Header: tabs + time range */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <TabNav activeTab={activeTab} onTabChange={setActiveTab} />
         <select
           value={timeRange}
           onChange={(e) => setTimeRange(e.target.value as TimeRange)}
-          className="rounded-lg bg-[#282828] px-4 py-2 text-sm font-medium text-white outline-none focus:ring-2 focus:ring-[#1DB954]"
+          className="shrink-0 rounded-lg bg-[#282828] px-4 py-2 text-sm font-medium text-white outline-none focus:ring-2 focus:ring-[#1DB954]"
         >
           {(Object.entries(TIME_RANGE_LABELS) as [TimeRange, string][]).map(
             ([range, label]) => (
@@ -75,10 +95,7 @@ export function TopContent({ accessToken }: { accessToken: string }) {
       {/* Loading */}
       {loading && (
         <div className="flex items-center justify-center gap-2 py-12">
-          <svg className="h-5 w-5 animate-spin text-zinc-400" viewBox="0 0 24 24" fill="none">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#282828] border-t-[#1DB954]" />
           <span className="text-zinc-400">Loading...</span>
         </div>
       )}
@@ -86,38 +103,31 @@ export function TopContent({ accessToken }: { accessToken: string }) {
       {/* Error */}
       {error && <p className="text-center text-red-400">{error}</p>}
 
-      {/* Two-column grid */}
+      {/* Tab content */}
       {!loading && !error && (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {/* Left column — Tracks */}
-          <SectionCard title="Top Tracks">
-            {tracks.length > 0 ? (
-              <div className="space-y-1">
-                {tracks.map((track, i) => (
-                  <TrackItem key={track.id} track={track} rank={i + 1} />
-                ))}
-              </div>
-            ) : (
-              <p className="py-8 text-center text-zinc-400">No data available</p>
-            )}
-          </SectionCard>
-
-          {/* Right column — Artists + Roast */}
-          <div className="space-y-6">
-            <SectionCard title="Top Artists">
-              {artists.length > 0 ? (
-                <div className="space-y-1">
-                  {artists.map((artist, i) => (
-                    <ArtistItem key={artist.id} artist={artist} rank={i + 1} />
-                  ))}
-                </div>
-              ) : (
-                <p className="py-8 text-center text-zinc-400">No data available</p>
-              )}
-            </SectionCard>
-
-            <RoastCard timeRange={timeRange} />
-          </div>
+        <div className="min-h-[400px]">
+          {activeTab === "overview" && (
+            <OverviewTab tracks={tracks} artists={artists} />
+          )}
+          {activeTab === "roast" && (
+            <RoastTab timeRange={timeRange} />
+          )}
+          {activeTab === "personality" && (
+            <PersonalityTab timeRange={timeRange} onGenerated={setPersonality} />
+          )}
+          {activeTab === "dna" && (
+            <MusicDNATab timeRange={timeRange} onGenerated={setDna} />
+          )}
+          {activeTab === "share" && (
+            <ShareTab
+              tracks={tracks}
+              artists={artists}
+              personality={personality}
+              dna={dna}
+              userName={userName}
+              userImage={userImage}
+            />
+          )}
         </div>
       )}
     </div>

@@ -1,5 +1,7 @@
 export type TimeRange = "short_term" | "medium_term" | "long_term";
 
+export type TabId = "overview" | "roast" | "personality" | "dna" | "share";
+
 export interface SpotifyTrack {
   id: string;
   name: string;
@@ -20,4 +22,17 @@ export interface TopTracksResponse {
 
 export interface TopArtistsResponse {
   items: SpotifyArtist[];
+}
+
+export interface PersonalityData {
+  archetype: string;
+  traits: Array<{ name: string; leftLabel: string; rightLabel: string; score: number }>;
+  vibeSummary: string;
+}
+
+export interface MusicDNAData {
+  genres: Array<{ name: string; weight: number }>;
+  decades: Array<{ decade: string; percentage: number }>;
+  mood: { energy: number; valence: number; danceability: number };
+  obscurityScore: number;
 }

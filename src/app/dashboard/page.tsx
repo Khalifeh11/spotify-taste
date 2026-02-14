@@ -36,7 +36,11 @@ export default async function Dashboard() {
       </div>
 
       {/* Main content */}
-      <TopContent accessToken={session.accessToken!} />
+      <TopContent
+          accessToken={session.accessToken!}
+          userName={session.user?.name}
+          userImage={session.user?.image}
+        />
     </div>
   );
 }
