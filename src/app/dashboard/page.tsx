@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Image from "next/image";
 import { authOptions } from "@/lib/auth";
 import { SignOutButton } from "@/components/sign-out-button";
+import { TopContent } from "@/components/top-content";
 
 export default async function Dashboard() {
   const session = await getServerSession(authOptions);
@@ -26,6 +27,7 @@ export default async function Dashboard() {
         {session.user?.name}
       </h1>
       <SignOutButton />
+      <TopContent accessToken={session.accessToken!} />
     </div>
   );
 }
