@@ -34,12 +34,17 @@ export function RoastCard({ timeRange }: { timeRange: TimeRange }) {
   return (
     <SectionCard>
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold text-white">AI Roast</h2>
+        <div className="flex items-center gap-2">
+          <svg className="h-5 w-5 text-[#1DB954]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+          </svg>
+          <h2 className="text-lg font-semibold text-white">AI Roast</h2>
+        </div>
 
         {!roast && !loading && (
           <button
             onClick={generateRoast}
-            className="rounded-full bg-green-500 px-6 py-2 text-sm font-semibold text-black transition-colors hover:bg-green-400 shadow-md shadow-green-500/20"
+            className="rounded-full bg-[#1DB954] px-6 py-2 text-sm font-semibold text-black transition-all hover:brightness-110"
           >
             Roast My Taste
           </button>
@@ -59,12 +64,12 @@ export function RoastCard({ timeRange }: { timeRange: TimeRange }) {
 
         {roast && !loading && (
           <div className="space-y-3">
-            <blockquote className="border-l-2 border-green-500 pl-4 italic text-white">
+            <blockquote className="border-l-4 border-[#1DB954] pl-4 leading-relaxed text-[#B3B3B3]">
               {roast}
             </blockquote>
             <button
               onClick={generateRoast}
-              className="text-sm text-zinc-400 underline transition-colors hover:text-white"
+              className="rounded-full bg-[#282828] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#333333]"
             >
               Roast me again
             </button>

@@ -2,14 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { getTopTracks, getTopArtists } from "@/lib/spotify";
-import { PillButton } from "@/components/pill-button";
 import { SectionCard } from "@/components/section-card";
 import { TrackItem } from "@/components/track-item";
 import { ArtistItem } from "@/components/artist-item";
 import { RoastCard } from "@/components/roast-card";
 import type { TimeRange, SpotifyTrack, SpotifyArtist } from "@/types/spotify";
-
-type ContentType = "tracks" | "artists";
 
 const TIME_RANGE_LABELS: Record<TimeRange, string> = {
   short_term: "Last 4 weeks",
@@ -19,7 +16,6 @@ const TIME_RANGE_LABELS: Record<TimeRange, string> = {
 
 export function TopContent({ accessToken }: { accessToken: string }) {
   const [timeRange, setTimeRange] = useState<TimeRange>("short_term");
-  const [contentType, setContentType] = useState<ContentType>("tracks");
   const [tracks, setTracks] = useState<SpotifyTrack[]>([]);
   const [artists, setArtists] = useState<SpotifyArtist[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,12 +29,13 @@ export function TopContent({ accessToken }: { accessToken: string }) {
       setError(null);
 
       try {
-        if (contentType === "tracks") {
-          const res = await getTopTracks(accessToken, timeRange);
-          if (!cancelled) setTracks(res.items);
-        } else {
-          const res = await getTopArtists(accessToken, timeRange);
-          if (!cancelled) setArtists(res.items);
+        const [tracksRes, artistsRes] = await Promise.all([
+          getTopTracks(accessToken, timeRange),
+          getTopArtists(accessToken, timeRange),
+        ]);
+        if (!cancelled) {
+          setTracks(tracksRes.items);
+          setArtists(artistsRes.items);
         }
       } catch (err) {
         if (cancelled) return;
@@ -54,40 +51,25 @@ export function TopContent({ accessToken }: { accessToken: string }) {
 
     fetchData();
     return () => { cancelled = true; };
-  }, [accessToken, timeRange, contentType]);
+  }, [accessToken, timeRange]);
 
   return (
     <div className="w-full space-y-6">
-      {/* Content type toggle */}
-      <div className="flex justify-center gap-6">
-        {(["tracks", "artists"] as const).map((type) => (
-          <button
-            key={type}
-            onClick={() => setContentType(type)}
-            className={`text-lg font-semibold transition-colors ${
-              contentType === type
-                ? "text-white border-b-2 border-green-500 pb-1"
-                : "text-zinc-500 hover:text-zinc-300 pb-1"
-            }`}
-          >
-            Top {type.charAt(0).toUpperCase() + type.slice(1)}
-          </button>
-        ))}
-      </div>
-
-      {/* Time range pills */}
-      <div className="flex flex-wrap justify-center gap-2">
-        {(Object.entries(TIME_RANGE_LABELS) as [TimeRange, string][]).map(
-          ([range, label]) => (
-            <PillButton
-              key={range}
-              active={timeRange === range}
-              onClick={() => setTimeRange(range)}
-            >
-              {label}
-            </PillButton>
-          )
-        )}
+      {/* Time range dropdown */}
+      <div className="flex justify-end">
+        <select
+          value={timeRange}
+          onChange={(e) => setTimeRange(e.target.value as TimeRange)}
+          className="rounded-lg bg-[#282828] px-4 py-2 text-sm font-medium text-white outline-none focus:ring-2 focus:ring-[#1DB954]"
+        >
+          {(Object.entries(TIME_RANGE_LABELS) as [TimeRange, string][]).map(
+            ([range, label]) => (
+              <option key={range} value={range}>
+                {label}
+              </option>
+            )
+          )}
+        </select>
       </div>
 
       {/* Loading */}
@@ -104,34 +86,40 @@ export function TopContent({ accessToken }: { accessToken: string }) {
       {/* Error */}
       {error && <p className="text-center text-red-400">{error}</p>}
 
-      {/* Content */}
+      {/* Two-column grid */}
       {!loading && !error && (
-        <SectionCard>
-          {contentType === "tracks" && tracks.length > 0 && (
-            <div className="space-y-1">
-              {tracks.map((track, i) => (
-                <TrackItem key={track.id} track={track} rank={i + 1} />
-              ))}
-            </div>
-          )}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {/* Left column — Tracks */}
+          <SectionCard title="Top Tracks">
+            {tracks.length > 0 ? (
+              <div className="space-y-1">
+                {tracks.map((track, i) => (
+                  <TrackItem key={track.id} track={track} rank={i + 1} />
+                ))}
+              </div>
+            ) : (
+              <p className="py-8 text-center text-zinc-400">No data available</p>
+            )}
+          </SectionCard>
 
-          {contentType === "artists" && artists.length > 0 && (
-            <div className="space-y-1">
-              {artists.map((artist, i) => (
-                <ArtistItem key={artist.id} artist={artist} rank={i + 1} />
-              ))}
-            </div>
-          )}
+          {/* Right column — Artists + Roast */}
+          <div className="space-y-6">
+            <SectionCard title="Top Artists">
+              {artists.length > 0 ? (
+                <div className="space-y-1">
+                  {artists.map((artist, i) => (
+                    <ArtistItem key={artist.id} artist={artist} rank={i + 1} />
+                  ))}
+                </div>
+              ) : (
+                <p className="py-8 text-center text-zinc-400">No data available</p>
+              )}
+            </SectionCard>
 
-          {((contentType === "tracks" && tracks.length === 0) ||
-            (contentType === "artists" && artists.length === 0)) && (
-            <p className="py-8 text-center text-zinc-400">No data available</p>
-          )}
-        </SectionCard>
+            <RoastCard timeRange={timeRange} />
+          </div>
+        </div>
       )}
-
-      {/* Roast card */}
-      <RoastCard timeRange={timeRange} />
     </div>
   );
 }

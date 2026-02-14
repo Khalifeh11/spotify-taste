@@ -5,8 +5,8 @@ export function ArtistItem({ artist, rank }: { artist: SpotifyArtist; rank: numb
   const imageUrl = artist.images?.[2]?.url ?? artist.images?.[0]?.url;
 
   return (
-    <div className="flex items-center gap-4 rounded-xl px-3 py-2.5 transition-colors hover:bg-zinc-800/50">
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-green-400 to-green-600 text-xs font-bold text-black">
+    <div className="flex items-center gap-4 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#1e1e1e]">
+      <span className="w-6 shrink-0 text-right text-sm font-medium text-[#535353]">
         {rank}
       </span>
       {imageUrl ? (
@@ -23,7 +23,7 @@ export function ArtistItem({ artist, rank }: { artist: SpotifyArtist; rank: numb
       <div className="min-w-0">
         <p className="truncate font-semibold text-white">{artist.name}</p>
         {artist.genres.length > 0 && (
-          <p className="truncate text-sm text-zinc-400">
+          <p className="truncate text-sm text-[#B3B3B3]">
             {artist.genres.slice(0, 3).join(", ")}
           </p>
         )}

@@ -1,6 +1,9 @@
-export function SectionCard({ children }: { children: React.ReactNode }) {
+export function SectionCard({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6">
+    <div className="rounded-xl bg-[#181818] p-5">
+      {title && (
+        <h2 className="mb-4 text-lg font-semibold text-white">{title}</h2>
+      )}
       {children}
     </div>
   );
