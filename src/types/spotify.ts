@@ -11,6 +11,7 @@ export interface SpotifyArtist {
   id: string;
   name: string;
   genres: string[];
+  images: Array<{ url: string; height: number; width: number }>;
 }
 
 export interface TopTracksResponse {

@@ -13,20 +13,27 @@ export default async function Dashboard() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-6">
-      {session.user?.image && (
-        <Image
-          src={session.user.image}
-          alt={session.user.name ?? "Profile"}
-          width={96}
-          height={96}
-          className="rounded-full"
-        />
-      )}
-      <h1 className="text-2xl font-semibold">
-        {session.user?.name}
-      </h1>
-      <SignOutButton />
+    <div className="mx-auto min-h-screen max-w-3xl px-4 pb-24 pt-12">
+      {/* Profile header */}
+      <div className="mb-10 flex items-center gap-4">
+        {session.user?.image && (
+          <Image
+            src={session.user.image}
+            alt={session.user.name ?? "Profile"}
+            width={48}
+            height={48}
+            className="rounded-full"
+          />
+        )}
+        <div className="flex-1">
+          <h1 className="text-xl font-bold text-white">
+            {session.user?.name}
+          </h1>
+        </div>
+        <SignOutButton />
+      </div>
+
+      {/* Main content */}
       <TopContent accessToken={session.accessToken!} />
     </div>
   );
